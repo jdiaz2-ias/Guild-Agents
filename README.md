@@ -4,9 +4,9 @@ Guild Agents is an RPG-themed Android client for working with OMP coding agents 
 
 ## Screenshots
 
-| Guild roster | Agent Wardrobe |
-| --- | --- |
-| <img src="screenshots/guild.png" width="280" alt="Guild roster with the Command Deck and Add agent card"> | <img src="screenshots/wardrobe.png" width="280" alt="Agent Wardrobe with a chibi portrait and equipment controls"> |
+| Guild roster | Agent Wardrobe | Agent console (demo) |
+| --- | --- | --- |
+| <img src="screenshots/guild.png" width="250" alt="Guild roster with the Command Deck and Add agent card"> | <img src="screenshots/wardrobe.png" width="250" alt="Agent Wardrobe with a chibi portrait and equipment controls"> | <img src="screenshots/console.png" width="250" alt="Agent console connected over SSH in a demo session"> |
 
 ## Features
 
