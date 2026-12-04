@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file:">
+<link rel="stylesheet" href="xterm.css">
+<link rel="stylesheet" href="terminal.css">
+<link rel="stylesheet" href="task-board.css">
+</head>
+<body>
+<main id="roster">
+  <header class="topbar">
+    <p class="brand"><span class="brand-mark" aria-hidden="true">◆</span> Guild Agents
+      <svg class="ssh-disconnected" viewBox="0 0 24 24" role="img" aria-label="SSH disconnected"
+           fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-12 0V8m6 9v4M3 3l18 18"/>
+      </svg>
+      <span id="app-version" class="app-version"></span>
+    </p>
+    <details id="settings">
+      <summary class="utility" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+          <path d="M19.4 13a8 8 0 0 0 0-2l2-1.5-1.9-3.3-2.4 1a8 8 0 0 0-1.7-1L15 3h-4l-.4 3.2a8 8 0 0 0-1.7 1l-2.4-1-1.9 3.3 2 1.5a8 8 0 0 0 0 2l-2 1.5 1.9 3.3 2.4-1a8 8 0 0 0 1.7 1L11 21h4l.4-3.2a8 8 0 0 0 1.7-1l2.4 1 1.9-3.3zM13 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6" transform="translate(-1)"/>
+        </svg>
+      </summary>
+      <div class="settings-options">
+        <button id="configure" class="utility" type="button">SSH Settings</button>
+        <button id="agent-notifications" class="utility" type="button" aria-pressed="false">Enable notifications</button>
+        <button id="check-update" class="utility" type="button">Check for updates</button>
+        <button id="edit-agents" class="utility" type="button" aria-haspopup="dialog">Edit agents</button>
+        <button id="add-agent" class="utility" type="button" aria-haspopup="dialog">Add agent</button>
+      <button id="restore-agents" class="utility" type="button" hidden>Restore deleted agents</button>
+      </div>
+    </details>
+  </header>
+  <section class="intro" aria-labelledby="roster-title">
+    <h1 id="roster-title">Command deck</h1>
+    <button id="open-task-board" class="utility refresh" type="button">Task board</button>
+  </section>
+  <div class="roster-tabs" role="tablist" aria-label="Agent groups">
+    <button id="tab-team" class="roster-tab" role="tab" aria-selected="true" aria-expanded="true" aria-controls="panel-team" type="button">Guild <svg class="tab-chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+  <p id="notice" class="notice" role="status" hidden></p>
+  <section id="panel-team" role="tabpanel" aria-labelledby="tab-team">
+  <!-- Erick is the seed agent; more cards arrive from Mac discovery via syncOrchestratedAgents(). -->
+  <div id="agent-grid" class="agents">
+    <div class="agent-tile featured-tile">
+      <button class="agent erick featured" data-agent="Erick" type="button">
+        <span class="portrait" aria-hidden="true"></span>
+        <span class="agent-label"><strong>Erick</strong><span>Android Dev · Default</span></span>
+      </button>
+    </div>
+    <div class="agent-tile add-agent-tile">
+      <button id="add-agent-card" class="agent add-agent-card" type="button" aria-label="Add agent to guild" aria-haspopup="dialog">
+        <span class="add-agent-plus" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        <span class="agent-label"><strong>Add agent</strong><span id="add-agent-hint">New guild member</span></span>
+      </button>
+    </div>
+  </div>
+  </section>
+</main>
+<main id="task-board" aria-labelledby="task-board-title" hidden>
+  <header class="board-heading">
+    <h1 id="task-board-title" tabindex="-1">Task board</h1>
+    <button id="close-task-board" class="utility" type="button">Back to agents</button>
+  </header>
+  <div class="board-toolbar">
+    <label>Project <select id="board-project"></select></label>
+    <label>Agent <select id="board-agent-filter"></select></label>
+    <button id="board-new-project" class="utility" type="button" aria-haspopup="dialog">New project</button>
+    <button id="board-new-task" class="utility" type="button" aria-haspopup="dialog" disabled>New task</button>
+  </div>
+  <p id="board-notice" class="board-notice" role="status" aria-atomic="true"></p>
+  <p id="board-empty" hidden></p>
+  <p class="board-drag-hint">Press and hold a card to drag it, or change its status in Edit.</p>
+  <section id="board-columns" aria-label="Task status columns" tabindex="0" hidden></section>
+  <dialog id="board-project-editor" class="board-dialog" aria-labelledby="board-project-title">
+    <form id="board-project-form">
+      <h2 id="board-project-title">New project</h2>
+      <p class="board-notice" role="status" aria-atomic="true"></p>
+      <label>Project name <input name="name" required maxlength="80" autofocus></label>
+      <div class="board-actions">
+        <button class="utility" type="button" data-board-dismiss>Cancel</button>
+        <button class="utility" type="submit">Create project</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="board-task-editor" class="board-dialog" aria-labelledby="board-task-title">
+    <form id="board-task-form">
+      <h2 id="board-task-title" tabindex="-1" autofocus></h2>
+      <p class="board-notice" role="status" aria-atomic="true"></p>
+      <label>Title <input name="title" required maxlength="120"></label>
+      <label>Description <textarea name="description" maxlength="8000" rows="4"></textarea></label>
+      <label>Acceptance criteria <textarea name="criteria" maxlength="4000" rows="3"></textarea></label>
+      <label>Agent <select name="agent"></select></label>
+      <label id="board-task-status">Status <select name="status"></select></label>
+      <label>Blocked reason (optional) <textarea name="blockedReason" maxlength="500" rows="2"></textarea></label>
+      <label>Result <textarea name="result" maxlength="4000" rows="3"></textarea></label>
+      <div class="board-actions">
+        <button class="utility" type="button" data-board-dismiss>Cancel</button>
+        <button class="utility" type="submit">Save task</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="board-history" class="board-dialog" aria-labelledby="board-history-title">
+    <h2 id="board-history-title">Task history</h2>
+    <p id="board-history-task"></p>
+    <p class="board-notice" role="status" aria-atomic="true"></p>
+    <ol id="board-history-events"></ol>
+    <div class="board-actions">
+      <button class="utility" type="button" data-board-dismiss autofocus>Close history</button>
+    </div>
+  </dialog>
+</main>
+<template id="managed-agent-template">
+  <div class="agent-tile">
+    <button class="agent managed-agent" type="button">
+      <span class="portrait" aria-hidden="true"></span>
+      <span class="agent-label"><strong></strong><span></span></span>
+    </button>
+    <button class="delete-agent" type="button" aria-label="Delete agent" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>
+    </button>
+  </div>
+</template>
+<span id="wardrobe-edit-label" hidden>Edit wardrobe for</span>
+<template id="wardrobe-edit-icon">
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m14 6 4 4M4 20l5-1 12-12a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15z"/>
+  </svg>
+</template>
+<span id="agent-config-label" hidden>Configure launch for</span>
+<template id="agent-config-icon-gear">
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+  </svg>
+</template>
+<template id="quick-actions-template">
+  <div class="quick-actions-popover" hidden>
+    <p class="quick-actions-title">Quick actions</p>
+    <ul class="quick-actions-items"></ul>
+    <p class="quick-actions-empty subtitle" hidden>No quick actions yet. Open the gear to add up to 5.</p>
+  </div>
+</template>
+<dialog id="agent-editor" aria-labelledby="agent-editor-title" aria-describedby="agent-editor-note">
+  <form id="agent-editor-form">
+    <header>
+      <h2 id="agent-editor-title">Edit agent</h2>
+      <p id="agent-editor-note" class="subtitle">Name and description are saved on this device. Your agent on the Mac stays unchanged.</p>
+    </header>
+    <label>Agent
+      <select name="agent"></select>
+    </label>
+    <label>Display name
+      <input name="displayName" type="text" maxlength="32" required>
+    </label>
+    <label>Description
+      <textarea name="description" rows="3" maxlength="160"></textarea>
+    </label>
+    <div id="agent-launch-options" hidden>
+      <p>Workspace: <output id="agent-workspace-path">Not selected</output></p>
+      <button id="choose-agent-workspace" class="utility" type="button">Choose folder on Mac</button>
+      <p>AI model: <output id="agent-model-name">Not selected</output></p>
+      <button id="choose-agent-model" class="utility" type="button">Choose AI model</button>
+      <button id="save-agent-launch" class="utility" type="button" hidden>Update workspace and model on Mac</button>
+    </div>
+    <div id="agent-preview-options">
+      <label>Card accent preview
+        <select name="accent">
+          <option value="">Agent default</option>
+          <option value="mint">Mint</option>
+          <option value="violet">Violet</option>
+          <option value="amber">Amber</option>
+          <option value="sky">Sky</option>
+        </select>
+      </label>
+    </div>
+    <fieldset id="quick-actions-options">
+      <legend>Quick actions</legend>
+      <p class="subtitle">Up to 5 saved instructions for this agent.</p>
+      <div id="quick-actions-list"></div>
+      <button id="quick-action-add" class="utility" type="button">+ Add action</button>
+    </fieldset>
+    <p id="agent-editor-error" class="notice" role="alert" data-error="true" hidden></p>
+    <footer class="editor-actions">
+      <button id="reset-agent-editor" class="utility" type="button">Reset fields</button>
+      <button id="cancel-agent-edit" class="utility" type="button" autofocus>Cancel</button>
+      <button id="save-agent" class="utility editor-apply" type="submit">Save agent</button>
+    </footer>
+  </form>
+</dialog>
+<dialog id="wardrobe" aria-labelledby="wardrobe-title">
+  <form id="wardrobe-form">
+    <header>
+      <h2 id="wardrobe-title">Agent wardrobe</h2>
+      <p class="subtitle">Appearance only. Saved on this device.</p>
+    </header>
+    <button id="edit-agent-profile" class="utility" type="button" aria-haspopup="dialog" hidden>Edit name &amp; description</button>
+    <div id="outfit-preview" aria-hidden="true"></div>
+    <div id="outfit-options"></div>
+    <p id="outfit-error" role="alert" hidden>Could not save appearance. Try again.</p>
+    <footer class="editor-actions">
+      <button id="reset-outfit" class="utility" type="button">Reset</button>
+      <button id="cancel-outfit" class="utility" type="button" autofocus>Cancel</button>
+      <button class="utility editor-apply" type="submit">Save appearance</button>
+    </footer>
+  </form>
+</dialog>
+<dialog id="item-editor" aria-labelledby="item-editor-title">
+  <form id="item-editor-form">
+    <h2 id="item-editor-title"></h2>
+    <label>Item <select id="item-choice"></select></label>
+    <div id="item-preview" aria-hidden="true"></div>
+    <fieldset id="item-colors">
+      <legend id="item-color-name">Color</legend>
+      <div id="item-swatches"></div>
+      <label class="item-original"><input type="radio" name="itemColor" value=""> Original color</label>
+    </fieldset>
+    <footer class="editor-actions">
+      <button id="cancel-item-edit" class="utility" type="button" autofocus>Cancel</button>
+      <button class="utility editor-apply" type="submit">Apply item</button>
+    </footer>
+  </form>
+</dialog>
+<section id="session" aria-label="Terminal SSH" hidden>
+  <header class="session-head">
+    <div id="session-avatar" aria-hidden="true"></div>
+    <div class="session-label">
+      <h1 id="session-name"></h1>
+      <p id="session-state" role="status"></p>
+    </div>
+    <div class="session-actions">
+      <button id="disconnect" class="utility" type="button">Disconnect</button>
+      <button id="stop-agent" class="utility danger" type="button" hidden>Stop agent</button>
+    </div>
+  </header>
+  <div class="terminal-tools" role="group" aria-label="Terminal tools">
+    <button id="select-output" class="utility" type="button" aria-pressed="false" disabled>Select text</button>
+    <button id="copy-output" class="utility" type="button" hidden disabled>Copy</button>
+    <button id="live-output" class="utility" type="button" disabled>Jump to latest</button>
+  </div>
+  <div class="terminal-region">
+    <div id="terminal"></div>
+    <section id="terminal-review" aria-label="Terminal history" hidden>
+      <p id="review-status" role="status"></p>
+      <pre id="review-output" tabindex="0" aria-label="Terminal output"></pre>
+    </section>
+  </div>
+</section>
+<script src="xterm.js"></script>
+<script src="addon-fit.js"></script>
+<script src="terminal.js"></script>
+<script src="wardrobe.js"></script>
+<script src="agent-editor.js"></script>
+<script src="task-board-drag.js"></script>
+<script src="task-board.js"></script>
+</body></html>
