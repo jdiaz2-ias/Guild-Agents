@@ -1,4 +1,4 @@
-# Guild Agents
+# Guild Agents — Command your coding agents from Android.
 
 Guild Agents is an RPG-themed Android client for working with OMP coding agents on your Mac. The Mac runs the agents and their tmux sessions; Android provides the guild roster and an interactive terminal over SSH.
 
