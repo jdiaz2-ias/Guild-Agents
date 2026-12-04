@@ -2,6 +2,12 @@
 
 Guild Agents is an RPG-themed Android client for working with OMP coding agents on your Mac. The Mac runs the agents and their tmux sessions; Android provides the guild roster and an interactive terminal over SSH.
 
+## Screenshots
+
+| Guild roster | Agent Wardrobe |
+| --- | --- |
+| <img src="screenshots/guild.png" width="280" alt="Guild roster with the Command Deck and Add agent card"> | <img src="screenshots/wardrobe.png" width="280" alt="Agent Wardrobe with a chibi portrait and equipment controls"> |
+
 ## Features
 
 - Open or resume agent terminals from the collapsible **Guild** roster.
